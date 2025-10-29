@@ -61,11 +61,21 @@ const selectItems = document.querySelectorAll("[data-select-item]");
 const selectValue = document.querySelector("[data-selecct-value]");
 const filterBtn = document.querySelectorAll("[data-filter-btn]");
 
-select.addEventListener("click", function () { elementToggleFunc(this); });
+select.addEventListener("click", function (event) { 
+  // 阻止事件冒泡，避免与其他事件处理程序冲突
+  event.stopPropagation();
+  console.log('点击下拉选择器');
+  elementToggleFunc(this); 
+});
 
 // add event in all select items
 for (let i = 0; i < selectItems.length; i++) {
-  selectItems[i].addEventListener("click", function () {
+  selectItems[i].addEventListener("click", function (event) {
+    
+    // 阻止事件冒泡，避免与其他事件处理程序冲突
+    event.stopPropagation();
+    
+    console.log('点击下拉菜单项:', this.innerText);
 
     let selectedValue = this.innerText.toLowerCase();
     selectValue.innerText = this.innerText;
@@ -97,11 +107,25 @@ const filterFunc = function (selectedValue) {
 // add event in all filter button items for large screen
 let lastClickedBtn = filterBtn[0];
 
+// 中文按钮文本到英文分类的映射
+const categoryMap = {
+  "全部": "all",
+  "网页设计": "web design", 
+  "应用程序": "applications",
+  "网页开发": "web development"
+};
+
 for (let i = 0; i < filterBtn.length; i++) {
 
-  filterBtn[i].addEventListener("click", function () {
+  filterBtn[i].addEventListener("click", function (event) {
+    
+    // 阻止事件冒泡，避免与其他事件处理程序冲突
+    event.stopPropagation();
+    
+    console.log('点击筛选按钮:', this.innerText);
 
-    let selectedValue = this.innerText.toLowerCase();
+    // 使用映射关系将中文按钮文本转换为对应的英文分类
+    let selectedValue = categoryMap[this.innerText] || "all";
     selectValue.innerText = this.innerText;
     filterFunc(selectedValue);
 
@@ -142,17 +166,41 @@ const pages = document.querySelectorAll("[data-page]");
 
 // add event to all nav link
 for (let i = 0; i < navigationLinks.length; i++) {
-  navigationLinks[i].addEventListener("click", function () {
-
-    for (let i = 0; i < pages.length; i++) {
-      if (this.innerHTML.toLowerCase() === pages[i].dataset.page) {
-        pages[i].classList.add("active");
-        navigationLinks[i].classList.add("active");
+  navigationLinks[i].addEventListener("click", function (event) {
+    
+    // 阻止事件冒泡，避免与其他事件处理程序冲突
+    event.stopPropagation();
+    
+    console.log('点击导航链接:', this.dataset.navLink);
+    
+    // 首先移除所有页面的active类
+    for (let j = 0; j < pages.length; j++) {
+      pages[j].classList.remove("active");
+    }
+    
+    // 移除所有导航链接的active类
+    for (let k = 0; k < navigationLinks.length; k++) {
+      navigationLinks[k].classList.remove("active");
+    }
+    
+    // 为当前点击的导航链接添加active类
+    this.classList.add("active");
+    
+    // 显示对应的页面
+    let pageFound = false;
+    for (let m = 0; m < pages.length; m++) {
+      console.log('检查页面:', pages[m].dataset.page);
+      if (this.dataset.navLink === pages[m].dataset.page) {
+        pages[m].classList.add("active");
+        console.log('找到匹配页面，添加active类');
         window.scrollTo(0, 0);
-      } else {
-        pages[i].classList.remove("active");
-        navigationLinks[i].classList.remove("active");
+        pageFound = true;
+        break;
       }
+    }
+    
+    if (!pageFound) {
+      console.log('未找到匹配的页面');
     }
 
   });
